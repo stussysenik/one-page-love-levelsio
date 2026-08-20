@@ -1,0 +1,12 @@
+{
+  "name": "fission-ai",
+  "version": "0.1.0",
+  "description": "Constraint-exploration engine for the web's one-page format. Vanilla ES modules — runs in the browser, tests in node.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "lint": "oxlint public/js/fission test",
+    "typecheck": "tsc --noEmit"
+  }
+}
