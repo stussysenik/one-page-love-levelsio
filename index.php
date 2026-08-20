@@ -90,6 +90,7 @@ function route_api(string $uri, string $method): void {
     // Map URI → handler file.
     $map = [
         'POST:/api/generate'   => 'api/generate.php',
+        'POST:/api/llm-complete' => 'api/llm-complete.php',
         'POST:/api/deploy'     => 'api/deploy.php',
         'POST:/api/register'   => 'api/register.php',
         'POST:/api/login'      => 'api/login.php',
