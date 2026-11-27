@@ -1,87 +1,27 @@
-# Valoric — PHP + Alpine.js + htmx
+# Valoric (one-page love, levels.io)
 
-The landing-page generation product, rebuilt in vanilla PHP with Alpine.js for
-interactivity and htmx for server partials. The Next.js spec lives at
-`../valoric-one-page-love/`; this is the same product, same design system, same
-quality gates — different stack.
+PHP studio that generates six landing pages from one brief, gates them, signs them and deploys them.
 
-## What it does
+**Reviewed 2026-11-27** · 2026-08-20 → 2026-11-16 · 6 commits
 
-Write a brief → six AI-generated landing pages in parallel → five quality gates
-(token purity, responsiveness, depth, no placeholders, CTA presence) → Ed25519
-sign → register → deploy to a custom URL. Own the HTML.
+- **What it is** — Front-controller PHP app with Alpine.js interactivity and htmx partials for landing-page generation.
+- **Focus** — Same product and design tokens as the Next.js spec at `../valoric-one-page-love/`, on vanilla PHP.
+- **Learning outcome** — Run the five gates, sign accepted output with Ed25519 and publish to a custom slug.
+- **Innovation** — `curl_multi` fans out the six LLM calls in parallel while SQLite, PHP sessions and `ext-sodium` replace Drizzle, NextAuth and tweetnacl.
+- **Build** — 88 days, 6 commits
 
-## Stack
+## Screenshots / evidence
 
-| Concern | Choice | Replaces (Next.js spec) |
-|---|---|---|
-| Server | Vanilla PHP front-controller (`index.js` → `index.php`) | Next.js App Router |
-| Interactivity | Alpine.js | React `useState` |
-| Server partials | htmx | client `fetch` + state |
-| Database | SQLite3 (`ext-sqlite3`) | Drizzle + better-sqlite3 |
-| Signing | `ext-sodium` Ed25519 | tweetnacl |
-| Parallel LLM | `curl_multi` | `Promise.all` |
-| Auth | PHP sessions + `password_hash` | NextAuth |
-| Design | ported `globals.css` (oklch + Manrope + DM Mono) | identical |
+No captured visual surface — PHP app with no committed screenshots.
 
 ## Run
 
 ```bash
-# PHP 8.1+ with sqlite3 + sodium extensions (both bundled with PHP).
 cp .env.local .env.local 2>/dev/null; cp .env.example .env.local
-# then edit .env.local and set an OPENAI_API_KEY (or CEREBRAS_API_KEY)
-
 php -S localhost:8000 index.php
-```
-
-Open http://localhost:8000. Sign in as **guest** — `guest@valoric.app` /
-`valoric123` (auto-provisioned, Pro-tier) — or register.
-
-## Generate a signing key
-
-```bash
 php -r "require 'bootstrap.php'; echo valoric_generate_key() . PHP_EOL;"
 ```
 
-Paste the output into `.env.local` as `VALORIC_SIGNING_KEY`. Without it, an
-ephemeral key is generated per boot (signatures won't verify across restarts).
+## Details
 
-## Routes
-
-| Path | Purpose |
-|---|---|
-| `/` | Landing page |
-| `/tool` | Generation studio (the core) |
-| `/dashboard` | Your generated pages |
-| `/settings` | Account & plan |
-| `/login`, `/register`, `/forgot-password` | Auth |
-| `/show/<slug>` | Deployed app (public) |
-| `/privacy`, `/terms` | Legal |
-| `POST /api/generate` | Generate six directions |
-| `POST /api/deploy` | Deploy to a slug |
-
-## Project layout
-
-```
-index.php            front-controller router
-bootstrap.php        session, DB install, autoloader, helpers
-config.php           env loading + constants
-lib/                 db, crypto (Ed25519), gates, registry, golem-prompt,
-                     usage, llm (curl_multi), auth, types
-templates/           layout + page templates (PHP, renders into $content)
-api/                 generate, deploy, showcase, login, register, me, usage
-public/css/globals.css   the design system
-data/valoric.db      SQLite database (created on first run)
-```
-
-## Quality gates (the moat)
-
-`lib/gates.php` is ported verbatim from the spec. Every generated page must pass:
-
-- **G1 token purity** — no hex colors outside the Valoric token set
-- **G2 responsive** — must include `@media` breakpoints
-- **G3 depth** — minimum 3 structural sections
-- **G4 content** — no placeholder text
-- **G5 CTA** — at least one call-to-action
-
-Outputs that pass are signed and registered; failures name their rule.
+Guest sign-in is `guest@valoric.app` / `valoric123`, auto-provisioned at Pro tier. Without `VALORIC_SIGNING_KEY` an ephemeral key is minted per boot, so signatures do not survive a restart.
